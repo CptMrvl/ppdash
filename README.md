@@ -1,35 +1,37 @@
-# Tableau de bord pour Portfolio Performance
+# Dashboard for Portfolio Performance
 
-Application web installable (PWA) qui lit un fichier [Portfolio Performance](https://www.portfolio-performance.info) (binaire ou XML) et affiche performance, composition, risque, état des actifs, paiements et frais, backtest, projection et contrôle d'intégrité. Français, anglais, allemand.
+**English** · [Français](README.fr.md) · [Deutsch](README.de.md)
 
-Outil indépendant, non affilié au projet Portfolio Performance.
+Installable web app (PWA) that reads a [Portfolio Performance](https://www.portfolio-performance.info) file (binary or XML) and shows performance, allocation, risk, statement of assets, payments and fees, backtest, projection and a consistency check. English, French and German.
 
-## Confidentialité
+Independent tool, not affiliated with the Portfolio Performance project.
 
-- **Aucune donnée dans ce dépôt.** Le code ne contient aucun portefeuille, montant ou nom de compte. Le `.gitignore` bloque les fichiers `*.portfolio` et `*.xml`.
-- **Aucun envoi réseau.** Le fichier est lu dans le navigateur. La politique de sécurité de la page (`connect-src 'none'`) interdit tout appel réseau depuis la page ; police et bibliothèque de graphiques sont incluses dans le dépôt.
-- **Mémoire locale uniquement.** Le dernier fichier ouvert est gardé dans le stockage du navigateur de l'appareil (IndexedDB) pour rouvrir l'app directement. Le bouton « Effacer le fichier mémorisé sur cet appareil », sur l'écran d'accueil de l'app, le supprime.
-- Le service worker ne met en cache que les fichiers de l'application.
+## Privacy
 
-## Installer sur GitHub Pages
+- **No data in this repository.** The code contains no portfolio, amount or account name. The `.gitignore` blocks `*.portfolio` and `*.xml` files.
+- **Nothing is sent over the network.** The file is read in the browser. The page's security policy (`connect-src 'none'`) forbids any network request from the page; the font and the charting library are included in the repository.
+- **Local memory only.** The last file opened is kept in the device's browser storage (IndexedDB) so the app opens straight onto it. The "Erase the file remembered on this device" button, on the app's start screen, deletes it.
+- The service worker only caches the application's own files.
 
-1. Crée un dépôt sur GitHub (par exemple `ppdash`). Avec un compte gratuit, GitHub Pages demande un dépôt **public** : c'est sans risque, il ne contient que du code.
-2. Dépose tous les fichiers de ce dossier à la racine du dépôt (bouton *Add file › Upload files*), y compris les dossiers `fonts` et `icons`, `.gitignore` et `.nojekyll`.
-3. Dans le dépôt : *Settings › Pages › Build and deployment › Source : Deploy from a branch*, branche `main`, dossier `/ (root)`, puis *Save*.
-4. Après une à deux minutes, l'adresse s'affiche : `https://<ton-identifiant>.github.io/ppdash/`.
+## Install on GitHub Pages
 
-## Installer sur iPhone
+1. Create a repository on GitHub (for example `ppdash`). With a free account, GitHub Pages needs a **public** repository: this is safe, it only holds code.
+2. Upload every file of this folder to the root of the repository (*Add file › Upload files*), including the `fonts` and `icons` folders, `.gitignore` and `.nojekyll`.
+3. In the repository: *Settings › Pages › Build and deployment › Source: Deploy from a branch*, branch `main`, folder `/ (root)`, then *Save*.
+4. After a minute or two, the address appears: `https://<your-username>.github.io/ppdash/`.
 
-1. Ouvre l'adresse dans **Safari**.
-2. Touche *Partager* puis **Sur l'écran d'accueil**, puis *Ajouter*.
-3. Ouvre l'app depuis l'icône et choisis ton fichier dans l'app Fichiers (iCloud Drive, Google Drive…).
+## Install on iPhone
 
-Sur Android : Chrome › menu › *Installer l'application*.
+1. Open the address in **Safari**.
+2. Tap *Share*, then **Add to Home Screen**, then *Add*.
+3. Open the app from its icon and pick your file in the Files app (iCloud Drive, Google Drive…).
 
-## Mettre à jour
+On Android: Chrome › menu › *Install app*.
 
-Remplace les fichiers du dépôt par la nouvelle version. L'app se met à jour à la prochaine ouverture (parfois la suivante).
+## Update
+
+Replace the files of the repository with the new version. The app updates the next time it is opened (sometimes the time after).
 
 ## Licences
 
-Police IBM Plex Mono : SIL Open Font License (voir `fonts/OFL-LICENSE.txt`). Bibliothèque d3 : licence ISC.
+IBM Plex Mono font: SIL Open Font License (see `fonts/OFL-LICENSE.txt`). d3 library: ISC licence.
