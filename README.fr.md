@@ -1,8 +1,10 @@
-# Tableau de bord pour Portfolio Performance
+# Ballast
+
+Un outil de pilotage et de rééquilibrage pour les fichiers [Portfolio Performance](https://www.portfolio-performance.info).
 
 [English](README.md) · **Français** · [Deutsch](README.de.md)
 
-Application web installable (PWA) qui lit un fichier [Portfolio Performance](https://www.portfolio-performance.info) (binaire ou XML) et affiche performance, composition, risque, état des actifs, paiements et frais, backtest, projection et contrôle d'intégrité. Français, anglais, allemand.
+Application web installable (PWA) qui lit un fichier [Portfolio Performance](https://www.portfolio-performance.info) (binaire ou XML) et aide à piloter une allocation : écarts à la cible avec fourchettes de tolérance, plan de versements, enveloppe et titre du prochain versement, coût des frais sur ton horizon, impôt à la sortie par enveloppe, backtest actuelle, cible et référence, projection nette d'impôts. Performance, risque et contrôle d'intégrité sont toujours là. Français, anglais, allemand.
 
 Outil indépendant, non affilié au projet Portfolio Performance.
 

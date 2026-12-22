@@ -1,6 +1,6 @@
 {
- "name": "Tableau de bord pour Portfolio Performance",
- "short_name": "PP Dashboard",
+ "name": "Ballast — pour fichiers Portfolio Performance",
+ "short_name": "Ballast",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",

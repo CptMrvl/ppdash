@@ -1,8 +1,10 @@
-# Dashboard for Portfolio Performance
+# Ballast
+
+A rebalancing and planning companion for [Portfolio Performance](https://www.portfolio-performance.info) files.
 
 **English** · [Français](README.fr.md) · [Deutsch](README.de.md)
 
-Installable web app (PWA) that reads a [Portfolio Performance](https://www.portfolio-performance.info) file (binary or XML) and shows performance, allocation, risk, statement of assets, payments and fees, backtest, projection and a consistency check. English, French and German.
+Installable web app (PWA) that reads a [Portfolio Performance](https://www.portfolio-performance.info) file (binary or XML) and helps you steer an allocation: gaps to target with tolerance bands, a contribution plan, which account and security the next contribution goes to, the cost of fees over your horizon, exit tax per account, a backtest comparing current, target and benchmark, and a projection after tax. Performance, risk and a consistency check are also there. English, French and German.
 
 Independent tool, not affiliated with the Portfolio Performance project.
 

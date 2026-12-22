@@ -1,8 +1,10 @@
-# Dashboard für Portfolio Performance
+# Ballast
+
+Ein Werkzeug zum Steuern und Rebalancieren für Dateien von [Portfolio Performance](https://www.portfolio-performance.info).
 
 [English](README.md) · [Français](README.fr.md) · **Deutsch**
 
-Installierbare Web-App (PWA), die eine [Portfolio-Performance](https://www.portfolio-performance.info)-Datei (binär oder XML) liest und Performance, Vermögensaufteilung, Risiko, Vermögensaufstellung, Zahlungen und Gebühren, Backtest, Projektion und eine Konsistenzprüfung anzeigt. Deutsch, Englisch und Französisch.
+Installierbare Web-App (PWA), die eine [Portfolio-Performance](https://www.portfolio-performance.info)-Datei (binär oder XML) liest und beim Steuern einer Aufteilung hilft: Abweichung vom Ziel mit Toleranzbändern, Sparplan, Konto und Wertpapier der nächsten Einzahlung, Kosten der Gebühren über deinen Anlagehorizont, Steuer beim Verkauf je Konto, Backtest von Aktuell, Ziel und Benchmark, Projektion nach Steuern. Performance, Risiko und Konsistenzprüfung gibt es weiterhin. Deutsch, Englisch und Französisch.
 
 Unabhängiges Werkzeug, nicht mit dem Projekt Portfolio Performance verbunden.
 
