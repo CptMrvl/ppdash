@@ -2,6 +2,7 @@
 // ===== Textes =====
 const TX = {
   fr: {
+    wBenchStale: "Les cours du benchmark s'arrêtent au {d} (titre inactif ou non mis à jour) : la comparaison est faussée après cette date. Choisis un autre benchmark.",
     fromLabel: "Depuis le",
     cRiskTx: "Risque par classification",
     cRiskTxSub: "Titres de la sélection rattachés à chaque classification de premier niveau, au prorata de leurs poids ; comptes de dépôt exclus. Chaque poche est mesurée sur ses propres détentions (TTWROR p.a. dès un an). Pas de ratio sous 26 semaines.",
@@ -312,6 +313,7 @@ const TX = {
     attrCardSub: "Données facultatives qui enrichissent la page.",
   },
   en: {
+    wBenchStale: "The benchmark's prices stop on {d} (retired or not updated): the comparison is wrong after that date. Pick another benchmark.",
     fromLabel: "From",
     cRiskTx: "Risk by classification",
     cRiskTxSub: "Securities in the selection attached to each top-level classification, in proportion to their weights; deposit accounts left out. Each sleeve is measured on its own holdings (TTWROR p.a. from one year). No ratio under 26 weeks.",
@@ -622,6 +624,7 @@ const TX = {
     attrCardSub: "Optional data that enrich the page.",
   },
   de: {
+    wBenchStale: "Die Kurse des Benchmarks enden am {d} (inaktiv oder nicht aktualisiert): Danach ist der Vergleich verfälscht. Wähle einen anderen Benchmark.",
     fromLabel: "Ab",
     cRiskTx: "Risiko nach Klassifizierung",
     cRiskTxSub: "Wertpapiere der Auswahl je Kategorie der obersten Ebene, anteilig nach Gewichtung; Konten ausgenommen. Jede Kategorie wird an ihrem eigenen Bestand gemessen (TTWROR p.a. ab einem Jahr). Keine Kennzahl unter 26 Wochen.",
@@ -1043,7 +1046,9 @@ async function charge(f) {
 $('#autre').addEventListener('click', () => { S.data = null; S.res = null; $('#app').hidden = true; $('#panneaux').hidden = true; $('#accueil').hidden = false; input.value = ''; });
 
 // ===== Référence =====
-const priced = () => S.data.secs.filter((s) => s.prices.length > 1);
+// titres avec cours, les actifs et à jour d'abord : un titre inactif a des cours figés
+const lastQ = (s) => s.prices.length ? s.prices[s.prices.length - 1][0] : 0;
+const priced = () => { const L = S.data.secs.filter((s) => s.prices.length > 1), m = Math.max(...L.map(lastQ)); return L.sort((a, b) => (!!a.retired - !!b.retired) || ((m - lastQ(a) > 10) - (m - lastQ(b) > 10))); };
 function trouve(q) {
   q = (q || '').trim().toLowerCase(); if (!q) return null;
   const L = priced();
@@ -1051,10 +1056,10 @@ function trouve(q) {
 }
 function choisitReference() {
   let saved = ''; try { saved = localStorage.getItem('ppdash-ref') || ''; } catch (e) {}
-  const s = trouve(saved) || [...priced()].filter((x) => /msci world|all[- ]world|acwi|ftse global all cap/i.test(x.name)).sort((a, b) => b.prices.length - a.prices.length)[0] || null;
+  const s = trouve(saved) || (() => { const L = priced(), m = Math.max(...L.map(lastQ)); return L.filter((x) => !x.retired && m - lastQ(x) <= 10 && /msci world|all[- ]world|acwi|ftse global all cap/i.test(x.name)).sort((a, b) => b.prices.length - a.prices.length)[0]; })() || null;
   S.benchId = s ? s.id : ''; S.benchAuto = !!s && !trouve(saved);
   $('#ref').value = s ? s.tick || s.isin || s.name : '';
-  $('#titres').replaceChildren(...priced().map((x) => el('option', { value: x.tick || x.isin || x.name, label: x.name })));
+  $('#titres').replaceChildren(...priced().map((x) => el('option', { value: x.tick || x.isin || x.name, label: x.name + (x.retired ? ' (inactif)' : '') })));
 }
 const benchName = () => { const s = S.data && S.data.secs.find((x) => x.id === S.benchId); return s ? s.name : ''; };
 const benchShort = () => { const s = S.data && S.data.secs.find((x) => x.id === S.benchId); return s ? s.tick || shortName(s.name) : ''; };
@@ -1094,7 +1099,7 @@ function rendu() {
     fi.min = iso2(r.d0 + 1); fi.max = iso2(r.dEnd - 1); fi.value = has(S.from) ? iso2(S.from) : '';
     fi.onchange = () => { const v = fi.value ? Math.floor(Date.parse(fi.value) / 864e5) : null; S.from = v; if (v !== null) S.per = 'custom'; else if (S.per === 'custom') S.per = 'all'; calcule(); }; }
   $('#inclus').replaceChildren(...r.envs.map((e) => { const c = el('input', { type: 'checkbox', checked: S.include.has(e.key) }); c.addEventListener('change', () => { if (c.checked) S.include.add(e.key); else S.include.delete(e.key); if (!S.include.size) { S.include.add(e.key); c.checked = true; } calcule(); }); return el('label', { class: 'chip' }, c, e.name); }));
-  const w = r.warn.map((x) => x[0] === 'jump' ? t('wJump', { r: F2(x[3]), n: x[1], d: D(x[2]) }) : x[0] === 'fx' ? t('wFx', { c: x[1] }) : x[0] === 'nofx' ? t('wNoFx', { c: x[1] }) : x[0] === 'benchlate' ? t('wBenchLate', { d: D(Math.floor(Date.parse(x[1]) / 864e5)) }) : '');
+  const w = r.warn.map((x) => x[0] === 'jump' ? t('wJump', { r: F2(x[3]), n: x[1], d: D(x[2]) }) : x[0] === 'fx' ? t('wFx', { c: x[1] }) : x[0] === 'nofx' ? t('wNoFx', { c: x[1] }) : x[0] === 'benchlate' ? t('wBenchLate', { d: D(Math.floor(Date.parse(x[1]) / 864e5)) }) : x[0] === 'benchstale' ? t('wBenchStale', { d: D(Math.floor(Date.parse(x[1]) / 864e5)) }) : '');
   const stale = r.positions.filter((p) => p.stale).map((p) => shortName(p.name)); if (stale.length) w.push(t('wStale', { n: stale.join(', ') }));
   const nChk = controles().filter((c) => c.items.length && c.level !== 'info').reduce((a, c) => a + c.items.length, 0); if (nChk) w.push(t('chkAlert', { n: nChk }));
   $('#alertes').hidden = !w.length; $('#alertes').replaceChildren(...[...new Set(w)].filter(Boolean).map((x) => el('li', { text: x })));

@@ -444,6 +444,7 @@ const Engine = (() => {
     // Référence
     const bench = opts.benchId && secById.has(opts.benchId) ? pxOf(opts.benchId) : null;
     if (opts.benchId && bench) { const ps = PX.get(opts.benchId); if (ps.firstQuote > d0 + 7) warn.push(['benchlate', iso(ps.firstQuote)]); }
+    if (opts.benchId && bench) { const bs = secById.get(opts.benchId), lq = bs.prices.length ? bs.prices[bs.prices.length - 1][0] : 0; if (lq && dEnd - lq > 10) warn.push(['benchstale', iso(lq)]); }
     const rf = rfFn(opts.rfMode, opts.rfFixed);
 
     // Attributs : repérés par leur identifiant intégré à PP, ou par leur nom dans l'une des langues de PP
@@ -489,7 +490,9 @@ const Engine = (() => {
         const twr = tw[n - 1] / tw0 - 1, btwr = bench ? bi[n - 1] / bi0 - 1 : null;
         const cf = [...(sv ? [[d0 + a, sv]] : []), ...fl];
         let bEnd = null;
-        if (bench) { let ub = sv / bench[a]; for (const [d, v] of fl) ub += v / bench[d - d0]; bEnd = ub * bench[n - 1]; }
+        // benchmark : mêmes flux aux mêmes dates ; un flux tombant avant le premier cours du benchmark est investi au premier cours disponible
+        if (bench) { const bpx = (i) => { for (let j = Math.max(0, i); j < n; j++) if (bench[j] === bench[j] && bench[j] > 0) return bench[j]; return NaN; };
+          let ub = sv ? sv / bpx(a) : 0; for (const [d, v] of fl) ub += v / bpx(d - d0); bEnd = ub * bpx(n - 1); if (!(bEnd === bEnd) || !isFinite(bEnd)) bEnd = null; }
         const irr = (endV) => { if (!cf.length) return null; const r = xirr([...cf, [dEnd, -endV]]); if (r === null) return null; return days >= 365 ? r : (1 + r) ** ((dEnd - cf[0][0]) / 365) - 1; };
         // risque, rendements hebdomadaires du vendredi
         const fr = []; for (let i = Math.max(a, s - 1); i < n; i++) if (wd(d0 + i) === 5) fr.push(i);
@@ -517,7 +520,7 @@ const Engine = (() => {
         stats[p] = {
           from: d0 + a + 1, days, value: V[n - 1], startValue: sv, flows: tot, gain: V[n - 1] - sv - tot,
           twr, twrAn: days >= 365 ? (1 + twr) ** (365 / days) - 1 : null, irr: irr(V[n - 1]),
-          bTwr: btwr, bTwrAn: bench && days >= 365 ? (1 + btwr) ** (365 / days) - 1 : null, bValue: bEnd, bGain: bench ? bEnd - sv - tot : null, bIrr: bench ? irr(bEnd) : null,
+          bTwr: btwr, bTwrAn: bench && days >= 365 ? (1 + btwr) ** (365 / days) - 1 : null, bValue: bEnd, bGain: bench && bEnd !== null ? bEnd - sv - tot : null, bIrr: bench && bEnd !== null ? irr(bEnd) : null,
           dd: R.dd, ddPeak: R.ddPeak, ddTrough: R.ddTrough, vol: R.vol, sharpe: R.sharpe, sortino: R.sortino,
           bDd: B && B.dd, bVol: B && B.vol, bSharpe: B && B.sharpe, bSortino: B && B.sortino,
           beta, corr, te, worstMonth: worst, bestMonth: best, bWorstMonth: bench && months.length ? Math.min(...months.map((m) => m.b)) : null, posMonths: months.length ? months.filter((m) => m.x > 0).length / months.length : null,
