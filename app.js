@@ -1123,7 +1123,12 @@ function perf(p) {
     b ? kpi(t('kGap'), Es(s.value - s.bValue), sg(s.value - s.bValue), t('kGapC', { b: bn, v: Es(s.bGain) })) : null,
     kpi(t('kTwr'), Ps(an ? s.twrAn : s.twr), sg(s.twr), b ? (an ? t('kTwrAn', { b: bn, v: Ps(s.bTwrAn) }) : t('kTwrP', { b: bn, v: Ps(s.bTwr) })) : an ? t('kIrrAn') : '', an ? el('br') : null, an ? t('kTwrCum', { a: Ps(s.twr), b: b ? Ps(s.bTwr) : '' }) : null),
     kpi(t('kIrr'), Ps(s.irr), sg(s.irr), (s.days >= 365 ? t('kIrrAn') : t('kIrrP')) + (b ? ', ' + t('vs', { b: bn, v: Ps(s.bIrr) }) : '')));
-  const rows = serie();
+  // sur une période, tout repart du même point : dépôts cumulés et benchmark partent de la valeur du portefeuille au début de la période
+  const rows = S.per === 'all' ? serie() : (() => { const R = serie(); if (!R.length) return R; const v0 = R[0].v, i0 = R[0].inv; let u = null, pend = 0, pi = i0;
+    return R.map((r) => { const f = r.inv - pi; pi = r.inv; let bv = null;
+      if (b && has(r.bi) && r.bi > 0) { if (u === null) u = v0 / r.bi; u += (f + pend) / r.bi; pend = 0; bv = u * r.bi; } else pend += f;
+      if (u === null && r === R[0]) pend = 0;
+      return { ...r, inv: v0 + (r.inv - i0), bv }; }); })();
   const c1 = el('div', { class: 'ch' }), c2 = el('div', { class: 'ch' });
   const ks = [{ k: 'inv', n: t('lFlows'), c: 'var(--soft)', w: 1.5 }, ...(b ? [{ k: 'bv', n: bn, c: 'var(--c2)' }] : []), { k: 'v', n: t('lValue'), c: 'var(--acc)' }];
   const base = rows.length ? rows[0] : null;
