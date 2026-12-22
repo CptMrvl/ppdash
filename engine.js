@@ -460,6 +460,7 @@ const Engine = (() => {
       if (y1 > s) out.push(['1y', y1]);
       if (y3 > s) out.push(['3y', y3]);
       if (y5 > s) out.push(['5y', y5]);
+      if (opts.from != null && opts.from - 1 > s && opts.from < dEnd) out.push(['custom', opts.from - 1]);
       return out;
     };
     for (const [name, { V, F }] of series) {

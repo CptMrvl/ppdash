@@ -2,6 +2,7 @@
 // ===== Textes =====
 const TX = {
   fr: {
+    fromLabel: "Depuis le",
     cRiskTx: "Risque par classification",
     cRiskTxSub: "Titres de la sélection rattachés à chaque classification de premier niveau, au prorata de leurs poids ; comptes de dépôt exclus. Chaque poche est mesurée sur ses propres détentions (TTWROR p.a. dès un an). Pas de ratio sous 26 semaines.",
     cCorr: "Corrélations entre classifications",
@@ -35,7 +36,7 @@ const TX = {
     rfRate: "Taux annuel (%)",
     methodTitle: "Méthode et limites",
     tabs: ["Performance","Composition","Risque","État des actifs","Paiements et frais","Backtest","Projection","Contrôle d'intégrité"],
-    per: {"all":"Depuis le début","ytd":"{y}","1y":"1 an","3y":"3 ans","5y":"5 ans"},
+    per: {"all":"Depuis le début","ytd":"YTD","custom":"Depuis le {d}","1y":"1 an","3y":"3 ans","5y":"5 ans"},
     total: "Total",
     invested: "{a} dans la sélection, {b} hors sélection",
     since: "Depuis le {d}",
@@ -311,6 +312,7 @@ const TX = {
     attrCardSub: "Données facultatives qui enrichissent la page.",
   },
   en: {
+    fromLabel: "From",
     cRiskTx: "Risk by classification",
     cRiskTxSub: "Securities in the selection attached to each top-level classification, in proportion to their weights; deposit accounts left out. Each sleeve is measured on its own holdings (TTWROR p.a. from one year). No ratio under 26 weeks.",
     cCorr: "Correlations between classifications",
@@ -344,7 +346,7 @@ const TX = {
     rfRate: "Annual rate (%)",
     methodTitle: "Method and limits",
     tabs: ["Performance","Allocation","Risk","Statement of Assets","Payments and fees","Backtest","Projection","Consistency check"],
-    per: {"all":"Since inception","ytd":"{y}","1y":"1 year","3y":"3 years","5y":"5 years"},
+    per: {"all":"Since inception","ytd":"YTD","custom":"From {d}","1y":"1 year","3y":"3 years","5y":"5 years"},
     total: "Total",
     invested: "{a} in the selection, {b} outside it",
     since: "Since {d}",
@@ -620,6 +622,7 @@ const TX = {
     attrCardSub: "Optional data that enrich the page.",
   },
   de: {
+    fromLabel: "Ab",
     cRiskTx: "Risiko nach Klassifizierung",
     cRiskTxSub: "Wertpapiere der Auswahl je Kategorie der obersten Ebene, anteilig nach Gewichtung; Konten ausgenommen. Jede Kategorie wird an ihrem eigenen Bestand gemessen (TTWROR p.a. ab einem Jahr). Keine Kennzahl unter 26 Wochen.",
     cCorr: "Korrelationen zwischen Kategorien",
@@ -653,7 +656,7 @@ const TX = {
     rfRate: "Jahreszins (%)",
     methodTitle: "Methode und Grenzen",
     tabs: ["Performance","Vermögensaufteilung","Risiko","Vermögensaufstellung","Zahlungen und Gebühren","Backtest","Projektion","Konsistenzprüfung"],
-    per: {"all":"Seit Beginn","ytd":"{y}","1y":"1 Jahr","3y":"3 Jahre","5y":"5 Jahre"},
+    per: {"all":"Seit Beginn","ytd":"YTD","custom":"Ab {d}","1y":"1 Jahr","3y":"3 Jahre","5y":"5 Jahre"},
     selTotal: "Auswahl (Einstellungen)",
     allPf: "Gesamtportfolio",
     grpUnits: "Depots und Konten",
@@ -1025,7 +1028,7 @@ async function charge(f) {
     if (typeof DecompressionStream === 'undefined') { const h = new Uint8Array(await f.slice(0, 2).arrayBuffer()); if (h[0] === 80 && h[1] === 75) throw Object.assign(new Error(), { code: 'decomp' }); }
     const data = await PP.read(await f.arrayBuffer());
     if (!data.tx.length) throw Object.assign(new Error(), { code: 'empty' });
-    S.data = data; S.include = null; S.env = '__total'; S.per = 'all'; S.group = ''; S.targets = {}; S.bt = null; S.pj = null; S.posEnv = '';
+    S.data = data; S.include = null; S.env = '__total'; S.per = 'all'; S.from = null; S.group = ''; S.targets = {}; S.bt = null; S.pj = null; S.posEnv = '';
     choisitReference(); calcule();
     err.textContent = ''; input.value = '';
     $('#accueil').hidden = true; $('#app').hidden = false; $('#panneaux').hidden = false;
@@ -1064,7 +1067,7 @@ $('#ref').addEventListener('change', () => {
 
 // ===== Calcul et affichage =====
 function calcule() {
-  const r = Engine.analyse(S.data, { benchId: S.benchId, outAsFee: S.out === 'frais', include: S.include, rfMode: S.rf, rfFixed: S.rfFixed });
+  const r = Engine.analyse(S.data, { benchId: S.benchId, outAsFee: S.out === 'frais', include: S.include, rfMode: S.rf, rfFixed: S.rfFixed, from: S.from });
   S.res = r; S.include = new Set(r.envs.filter((e) => e.included).map((e) => e.key));
   if (!r.stats[S.env]) S.env = '__total';
   if (!r.stats[S.env][S.per]) S.per = 'all';
@@ -1085,7 +1088,11 @@ function rendu() {
   h.textContent = S.benchId ? '→ ' + shortName(benchName()) + (S.benchAuto ? ' (' + t('autoBench') + ')' : '') : $('#ref').value.trim() ? t('noBenchFound') : t('benchNone');
   const env = $('#env'), og = (lab, xs) => (xs.length ? [el('optgroup', { label: lab }, ...xs.map((e) => el('option', { value: e.key, text: e.name })))] : []);
   env.replaceChildren(el('option', { value: '__total', text: t('selTotal') }), el('option', { value: '__all', text: t('allPf') }), ...og(t('grpUnits'), r.envs.filter((e) => r.stats[e.key])), ...og(t('grpGroups'), r.groups.filter((g) => r.stats[g.key]))); env.value = S.env;
-  $('#periodes').replaceChildren(...Object.keys(r.stats[S.env]).map((p) => el('button', { type: 'button', 'aria-pressed': String(p === S.per), text: t('per.' + p, { y: new Date(r.dEnd * 864e5).getUTCFullYear() }), onclick: () => { S.per = p; rendu(); } })));
+  $('#periodes').replaceChildren(...Object.keys(r.stats[S.env]).map((p) => el('button', { type: 'button', 'aria-pressed': String(p === S.per), text: t('per.' + p, { y: new Date(r.dEnd * 864e5).getUTCFullYear(), d: has(S.from) ? D(S.from) : '' }), onclick: () => { S.per = p; rendu(); } })));
+  // date de départ personnalisée
+  { const iso2 = (d) => new Date(d * 864e5).toISOString().slice(0, 10), fi = $('#depart');
+    fi.min = iso2(r.d0 + 1); fi.max = iso2(r.dEnd - 1); fi.value = has(S.from) ? iso2(S.from) : '';
+    fi.onchange = () => { const v = fi.value ? Math.floor(Date.parse(fi.value) / 864e5) : null; S.from = v; if (v !== null) S.per = 'custom'; else if (S.per === 'custom') S.per = 'all'; calcule(); }; }
   $('#inclus').replaceChildren(...r.envs.map((e) => { const c = el('input', { type: 'checkbox', checked: S.include.has(e.key) }); c.addEventListener('change', () => { if (c.checked) S.include.add(e.key); else S.include.delete(e.key); if (!S.include.size) { S.include.add(e.key); c.checked = true; } calcule(); }); return el('label', { class: 'chip' }, c, e.name); }));
   const w = r.warn.map((x) => x[0] === 'jump' ? t('wJump', { r: F2(x[3]), n: x[1], d: D(x[2]) }) : x[0] === 'fx' ? t('wFx', { c: x[1] }) : x[0] === 'nofx' ? t('wNoFx', { c: x[1] }) : x[0] === 'benchlate' ? t('wBenchLate', { d: D(Math.floor(Date.parse(x[1]) / 864e5)) }) : '');
   const stale = r.positions.filter((p) => p.stale).map((p) => shortName(p.name)); if (stale.length) w.push(t('wStale', { n: stale.join(', ') }));

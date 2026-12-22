@@ -133,6 +133,7 @@ details.more summary{cursor:pointer;color:var(--acc);font-weight:500;padding:8px
 <label><span data-t="benchLabel">Benchmark (ticker, ISIN ou nom)</span><input type="text" id="ref" list="titres" autocomplete="off" spellcheck="false"><datalist id="titres"></datalist><span class="hint" id="refHint"></span></label>
 <label><span data-t="envLabel">Filtrer</span><select id="env"></select></label>
 <div><div class="sm mut" data-t="periodLabel">Période</div><div class="seg" id="periodes" role="group"></div></div>
+<label class="depart"><span data-t="fromLabel">Depuis le</span><input type="date" id="depart"></label>
 <button type="button" class="seg" id="autre" style="padding:9px 14px;min-height:44px;background:none;cursor:pointer" data-t="otherFile">Autre fichier</button>
 </div>
 <details class="more"><summary data-t="settings">Réglages de calcul</summary>
@@ -368,6 +369,10 @@ input[type=checkbox],input[type=radio]{accent-color:var(--acc);width:16px;height
 .x{padding:8px 12px!important}
 .chip{background:var(--fbg)!important;border:0!important;border-bottom:2px solid var(--acc)!important;border-radius:0!important;color:var(--fink)}
 details.more summary{color:var(--acc)}
+.seg{flex-wrap:wrap;max-width:100%}
+.seg button{white-space:nowrap}
+.depart{display:grid;gap:4px;font-size:12px;color:var(--mut)}
+.depart input{min-width:150px}
 </style>
 <script src="d3.min.js"></script>
 <script src="engine.js"></script>
