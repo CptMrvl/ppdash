@@ -987,7 +987,7 @@ const TX9 = {
       XX: "Saisis le taux d'impôt de chaque enveloppe : 25 % par défaut.",
     },
     btCur: "Actuelle", btTgt: "Cible", btRef: "{b}", btRefNone: "Référence", btCus: "Personnalisée",
-    rebFlows: "Par les versements, sans vendre", rebYear: "Une fois par an, en vendant",
+    rebFlows: "Par les versements, sans vendre", rebMonth: "Chaque mois, en vendant", rebYear: "Une fois par an, en vendant",
     btSub2: "Mêmes versements, mêmes dates, cours réels. Actuelle et cible portent sur les titres de l'allocation, avec leurs frais (TER et enveloppe). Impôts ignorés.",
     btMiss: "Pas de titre avec des cours pour : {n}. La cible est testée sans.", btPick: "Coche au moins un portefeuille.",
     btCompare: "Comparaison", btCompareSub: "Sur la période commune à tous les portefeuilles cochés.", bPaidS: "Versé", btWeightsOf: "Composition testée : {n}", btSecs: "Titres testés ({n} écartés)", btSecsSub: "Un titre récent raccourcit toute la période testée. Décoché, son poids va aux autres titres de sa poche.", btSince: "Cours depuis", btProxy: "à la place de {n} : même exposition, historique plus long",
@@ -1042,7 +1042,7 @@ const TX9 = {
       XX: "Type each account's exit tax rate: 25% by default.",
     },
     btCur: "Current", btTgt: "Target", btRef: "{b}", btRefNone: "Benchmark", btCus: "Custom",
-    rebFlows: "Through contributions, no selling", rebYear: "Once a year, selling",
+    rebFlows: "Through contributions, no selling", rebMonth: "Every month, selling", rebYear: "Once a year, selling",
     btSub2: "Same contributions, same dates, real prices. Current and target use the allocation's securities, with their fees (TER and account). Taxes ignored.",
     btMiss: "No security with prices for: {n}. The target is tested without it.", btPick: "Tick at least one portfolio.",
     btCompare: "Comparison", btCompareSub: "Over the period shared by all ticked portfolios.", bPaidS: "Paid in", btWeightsOf: "Tested mix: {n}", btSecs: "Tested securities ({n} left out)", btSecsSub: "A recent security shortens the whole tested period. Unticked, its weight goes to the other securities of its bucket.", btSince: "Prices since", btProxy: "standing in for {n}: same exposure, longer history",
@@ -1097,7 +1097,7 @@ const TX9 = {
       XX: "Gib für jedes Konto den Steuersatz ein: standardmäßig 25 %.",
     },
     btCur: "Aktuell", btTgt: "Ziel", btRef: "{b}", btRefNone: "Benchmark", btCus: "Eigenes",
-    rebFlows: "Über die Sparraten, ohne Verkauf", rebYear: "Einmal im Jahr, mit Verkauf",
+    rebFlows: "Über die Sparraten, ohne Verkauf", rebMonth: "Jeden Monat, mit Verkauf", rebYear: "Einmal im Jahr, mit Verkauf",
     btSub2: "Gleiche Einzahlungen, gleiche Termine, echte Kurse. Aktuell und Ziel nutzen die Wertpapiere der Aufteilung, mit ihren Kosten (TER und Konto). Steuern ignoriert.",
     btMiss: "Kein Wertpapier mit Kursen für: {n}. Das Ziel wird ohne getestet.", btPick: "Wähle mindestens ein Portfolio.",
     btCompare: "Vergleich", btCompareSub: "Über den gemeinsamen Zeitraum aller gewählten Portfolios.", bPaidS: "Eingezahlt", btWeightsOf: "Getestete Mischung: {n}", btSecs: "Getestete Wertpapiere ({n} ausgelassen)", btSecsSub: "Ein junges Wertpapier verkürzt den ganzen Testzeitraum. Abgewählt geht sein Gewicht an die anderen Wertpapiere seiner Klasse.", btSince: "Kurse seit", btProxy: "statt {n}: gleiche Ausrichtung, längere Historie",
@@ -1834,7 +1834,7 @@ function btest(p) {
   const chips = el('div', { class: 'chips' }, ...defs.map(([k, n, c, rows]) => { const i = el('input', { type: 'checkbox', checked: !!B.show[k] && !!rows && rows.length > 0, disabled: !rows || (!rows.length && k !== 'cus') }); i.addEventListener('change', () => { B.show[k] = i.checked; rendu(); }); return el('label', { class: 'chip' }, i, el('i', { class: 'sw', style: 'background:' + c }), n); }));
   const yearsAvail = []; { const y0 = new Date(Math.min(...secs.map((s) => (s.prices[0] ? s.prices[0][0] : Infinity))) * 864e5).getUTCFullYear(), y1 = new Date(S.res.dEnd * 864e5).getUTCFullYear(); for (let y = Math.max(y0 + 1, y1 - 30); y <= y1; y++) yearsAvail.push(y); }
   const from = el('select', {}, el('option', { value: '', text: t('btEarliest') }), ...yearsAvail.map((y) => el('option', { value: String(y), text: t('january') + y }))); from.value = B.from; from.addEventListener('change', () => { B.from = from.value; rendu(); });
-  const reb = el('select', {}, el('option', { value: 'year', text: t('rebYear') }), el('option', { value: 'flows', text: t('rebFlows') })); reb.value = B.rebal; reb.addEventListener('change', () => { B.rebal = reb.value; rendu(); });
+  const reb = el('select', {}, el('option', { value: 'month', text: t('rebMonth') }), el('option', { value: 'year', text: t('rebYear') }), el('option', { value: 'flows', text: t('rebFlows') })); reb.value = B.rebal; reb.addEventListener('change', () => { B.rebal = reb.value; rendu(); });
   const custom = B.show.cus ? el('div', { class: 'rows' }, ...B.rows.map((r, i) => el('div', { class: 'row' },
     el('label', {}, t('btSec'), secSel(r.id, (v) => { r.id = v; })), el('label', {}, t('btW'), num(r.w, (v) => { r.w = v; }, { step: 1 })), el('label', {}, t('btFee'), num(r.fee, (v) => { r.fee = v; }, { step: 0.05 })), el('label', {}, t('btOrder'), num(r.order, (v) => { r.order = v; }, { step: 0.05 })),
     el('button', { type: 'button', class: 'x', 'aria-label': t('btRemove'), text: '×', onclick: () => { B.rows.splice(i, 1); rendu(); } }))),
@@ -1846,7 +1846,7 @@ function btest(p) {
     W.miss.length && B.show.tgt ? el('p', { class: 'sub bad', style: 'margin:10px 0 0', text: t('btMiss', { n: W.miss.join(', ') }) }) : null);
   const P = defs.filter(([k, , , rows]) => B.show[k] && rows && rows.length);
   if (!P.length) { p.replaceChildren(setup, el('p', { class: 'mut', text: t('btPick') })); return; }
-  const o = { initial: B.initial, monthly: B.monthly, rebal: B.rebal === 'flows' ? 'none' : 'year', from: B.from ? Math.floor(Date.UTC(+B.from, 0, 1) / 864e5) : null, rfMode: S.rf, rfFixed: S.rfFixed };
+  const o = { initial: B.initial, monthly: B.monthly, rebal: B.rebal === 'flows' ? 'none' : B.rebal, from: B.from ? Math.floor(Date.UTC(+B.from, 0, 1) / 864e5) : null, rfMode: S.rf, rfFixed: S.rfFixed };
   let R = P.map(([k, n, c, rows]) => ({ k, n, c, rows, res: Engine.backtest(S.data, rows, {}, o) }));
   const good = R.filter((x) => x.res && !x.res.err);
   if (good.length > 1) { const d0 = Math.max(...good.map((x) => x.res.d0)); if (good.some((x) => x.res.d0 < d0)) R = R.map((x) => (x.res && !x.res.err ? { ...x, res: Engine.backtest(S.data, x.rows, {}, { ...o, from: d0 }) } : x)); }

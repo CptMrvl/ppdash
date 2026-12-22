@@ -686,7 +686,7 @@ const Engine = (() => {
         const ym = iso(d).slice(0, 7), pym = prevD === null ? null : iso(prevD).slice(0, 7);
         if (!j) buy(i, o.initial > 0 ? o.initial : o.monthly);
         else if (o.monthly > 0 && ym !== pym) buy(i, o.monthly);
-        if (j && o.rebal === 'year' && ym.slice(0, 4) !== pym.slice(0, 4)) {
+        if (j && ((o.rebal === 'year' && ym.slice(0, 4) !== pym.slice(0, 4)) || (o.rebal === 'month' && ym !== pym))) {
           const v = val(i); let c = 0; legs.forEach((l, k) => { const dlt = v * weights[k] - q[k] * series.get(l.id)[i]; c += Math.abs(dlt) * l.order / 100; });
           fees += c; legs.forEach((l, k) => { q[k] = (v - c) * weights[k] / series.get(l.id)[i]; }); idx *= (v - c) / v;
         }
