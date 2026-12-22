@@ -1,0 +1,6 @@
+# Ne jamais publier de fichier de portefeuille
+*.portfolio
+*.portfolio.*
+*.xml
+*.json.bak
+.DS_Store
