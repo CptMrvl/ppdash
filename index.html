@@ -199,6 +199,7 @@ th[aria-sort=descending] button::after{content:" ↓"}th[aria-sort=ascending] bu
 <section class="pan" id="p-bt" role="tabpanel" hidden></section>
 <section class="pan" id="p-proj" role="tabpanel" hidden></section>
 <section class="pan" id="p-chk" role="tabpanel" hidden></section>
+<section class="pan" id="p-env" role="tabpanel" hidden></section>
 </div>
 
 <style>
@@ -405,7 +406,7 @@ details.more summary{color:var(--acc)}
   #reglages input[type=text],#reglages select,#reglages input[type=date]{width:100%!important}
   #reglages details.more{display:block}
   /* barre d'onglets en bas, au pouce */
-  html body .tabs{position:fixed!important;top:auto;bottom:0;left:0;right:0;margin:0!important;z-index:20;border-top:1px solid var(--line);border-bottom:0;background:var(--bg);padding:0 0 env(safe-area-inset-bottom);display:grid!important;grid-template-columns:repeat(4,1fr);overflow:visible}
+  html body .tabs{position:fixed!important;top:auto;bottom:0;left:0;right:0;margin:0!important;z-index:20;border-top:1px solid var(--line);border-bottom:0;background:var(--bg);padding:0 0 env(safe-area-inset-bottom);display:grid!important;grid-template-columns:repeat(5,1fr);overflow:visible}
   html body .tabs button{border-bottom:0!important;border-top:2px solid transparent;min-height:56px;font-size:12px;padding:8px 4px;white-space:normal;text-align:center}
   html body .tabs button[aria-selected=true]{border-top-color:var(--acc);color:var(--acc)}
   body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
@@ -415,10 +416,27 @@ details.more summary{color:var(--acc)}
   .subtabs button{white-space:normal!important;padding:6px 4px;line-height:1.25}
 }
 @media(prefers-reduced-motion:reduce){#reglages,#voile{transition:none}}
+
+/* v9 : bandes de tolérance, cases de comparaison */
+.bandes{display:grid;gap:2px;margin:4px 0 14px}
+.bandes .r{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:12px;align-items:center;padding:6px 0;font-size:13px}
+@media(min-width:700px){.bandes .r{grid-template-columns:minmax(0,15em) minmax(0,1fr) auto}}
+.bandes .trk{position:relative;height:18px;border-bottom:1px solid var(--line)}
+.bandes .band{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--ok) 18%,transparent)}
+.bandes .r.over .band,.bandes .r.under .band{background:color-mix(in srgb,var(--bad) 18%,transparent)}
+.bandes .fill{position:absolute;left:0;top:6px;height:6px}
+.bandes .tick{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--ink)}
+.bandes b{font-family:var(--mono);font-weight:500;white-space:nowrap}
+.bandes .r.over b,.bandes .r.under b{color:var(--bad)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+.sw{display:inline-block;width:10px;height:10px;flex:none}
+.sw-n{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+td small,.bandes small{display:block}
+.bt .chips label.chip{display:inline-flex;flex-direction:row;align-items:center;gap:8px}
 </style>
 <script src="d3.min.js?v=7d28c4f5"></script>
-<script src="engine.js?v=c95d838b"></script>
-<script src="app.js?v=f4c8b320"></script>
+<script src="engine.js?v=93daa4f6"></script>
+<script src="app.js?v=f36de849"></script>
 <script src="pwa.js?v=0607bb4c"></script>
 <script src="live.js?v=c8ac87d5"></script>
 </body>

@@ -453,7 +453,7 @@ const Engine = (() => {
     const AT = PP.attrTypes(data.atypes || []);
     const pick = (attrs, types) => { for (const ty of types) { const v = (attrs || {})[ty.id]; if (typeof v === 'number' && isFinite(v)) return ty.plain ? v / 100 : v; if (typeof v === 'string' && v.trim() && ty.str) return v.trim(); } return null; };
     const envFee = (e) => { const v = e.pfs.map((id) => pick(pfById.get(id).attrs, AT.fee)).filter((x) => typeof x === 'number'); return v.length ? Math.max(...v) : null; };
-    const result = { base: data.base, d0, dEnd, start: {}, warn, envs: live.map((e) => ({ key: e.key, name: e.name, cash: e.cash, included: include.has(e.key), fee: envFee(e) })), groups: groups.map((x) => ({ key: x.key, name: x.name })), stats: {}, daily: {}, monthly: {}, years: [], drawdowns: {}, rolling: {} };
+    const result = { base: data.base, d0, dEnd, start: {}, warn, envs: live.map((e) => ({ key: e.key, name: e.name, cash: e.cash, included: include.has(e.key), fee: envFee(e), pfs: e.pfs || [] })), groups: groups.map((x) => ({ key: x.key, name: x.name })), stats: {}, daily: {}, monthly: {}, years: [], drawdowns: {}, rolling: {} };
     result.classSeries = classSeries; if (opts.debugSeries) result._series = series;
     const periods = (s) => {
       const out = [['all', s]];
@@ -592,17 +592,18 @@ const Engine = (() => {
       if (!sel.has(k)) continue;
       const v = q * px[n - 1], c = cost.get(pk) || 0, ps = PX.get(sid);
       const p1 = dEnd - 365 >= ps.firstQuote ? px[n - 1] / px[n - 1 - 365] - 1 : null;
-      positions.push({ sec: sid, name: s.name, isin: s.isin, tick: s.tick, env: unitOf(k)?.name || '', pf, shares: q, price: px[n - 1], value: v, cost: c, pru: c / q, pv: v - c, pvPct: c ? v / c - 1 : null, weight: v / totalV, perf1y: p1, stale: ps.lastQuote < dEnd - 10 });
+      positions.push({ sec: sid, name: s.name, isin: s.isin, tick: s.tick, env: unitOf(k)?.name || '', envKey: unitOf(k)?.key || '', pf, shares: q, price: px[n - 1], value: v, cost: c, pru: c / q, pv: v - c, pvPct: c ? v / c - 1 : null, weight: v / totalV, perf1y: p1, stale: ps.lastQuote < dEnd - 10 });
       addG(sid, v);
     }
     for (const k of sel) if (k[0] === 'a') {
-      const c = C.get(k) || 0; if (Math.abs(c) >= .5) positions.push({ sec: null, name: 'cash', env: unitOf(k)?.name || '', acc: [k.slice(1)], value: c, weight: c / totalV });
+      const c = C.get(k) || 0; if (Math.abs(c) >= .5) positions.push({ sec: null, name: 'cash', env: unitOf(k)?.name || '', envKey: unitOf(k)?.key || '', acc: [k.slice(1)], value: c, weight: c / totalV });
     }
     positions.sort((a, b) => b.value - a.value);
     const held = new Set(positions.map((p) => p.sec).filter(Boolean));
     result.contrib = [...gainSec].filter(([sid]) => sid && secById.has(sid)).map(([sid, g]) => ({ name: secById.get(sid).name, gain: g, sold: !held.has(sid) })).sort((a, b) => b.gain - a.gain);
     result.positions = positions;
     for (const ps of positions) if (ps.sec) { const a = secById.get(ps.sec).attrs; ps.ter = pick(a, AT.ter); ps.vendor = pick(a, AT.vendor) || ''; }
+    result.terById = Object.fromEntries(data.secs.map((x) => [x.id, pick(x.attrs, AT.ter)]));
     { const held = [...new Set(positions.filter((x) => x.sec).map((x) => x.sec))], pfsU = live.filter((u) => !u.cash).flatMap((u) => u.pfs);
       const cnt = (ids, get, types) => ids.filter((id) => pick(get(id), types) !== null).length;
       result.attrReport = {
@@ -708,6 +709,23 @@ const Engine = (() => {
   }
 
 
+
+  // Historique long d'un titre : rendement annualisé, volatilité, rendements hebdomadaires (vendredis)
+  function secHist(data, id, minDays = 365) {
+    const s = data.secs.find((x) => x.id === id); if (!s) return null;
+    const pts = [...s.prices, ...(s.latest ? [s.latest] : [])].filter((p) => p[1] > 0).sort((a, b) => a[0] - b[0]);
+    if (pts.length < 2 || pts[pts.length - 1][0] - pts[0][0] < minDays) return null;
+    const r = new Map(); let j = 0, last = NaN, prev = NaN;
+    for (let d = pts[0][0]; d <= pts[pts.length - 1][0]; d++) { while (j < pts.length && pts[j][0] <= d) last = pts[j++][1]; if (wd(d) === 5) { if (prev > 0) { const x = Math.log(last / prev); if (Math.abs(x) < 0.4) r.set(d, x); } prev = last; } }
+    const yrs = (pts[pts.length - 1][0] - pts[0][0]) / 365.25, xs = [...r.values()];
+    return { id, name: s.name, from: pts[0][0], to: pts[pts.length - 1][0], yrs, ret: (pts[pts.length - 1][1] / pts[0][1]) ** (1 / yrs) - 1, vol: sd(xs) * Math.sqrt(52), r };
+  }
+  function histCorr(a, b, minN = 26) {
+    const x = [], y = []; for (const [d, v] of a.r) if (b.r.has(d)) { x.push(v); y.push(b.r.get(d)); }
+    if (x.length < minN) return null; const mx = mean(x), my = mean(y); let c = 0, vx = 0, vy = 0;
+    for (let k = 0; k < x.length; k++) { c += (x[k] - mx) * (y[k] - my); vx += (x[k] - mx) ** 2; vy += (y[k] - my) ** 2; }
+    return vx && vy ? c / Math.sqrt(vx * vy) : null;
+  }
 
   // Corrélations des rendements hebdomadaires (vendredis) entre séries, à partir d'un jour donné
   function correlations(res, keys, from) {
@@ -819,6 +837,6 @@ const Engine = (() => {
     if (!data.taxos.length) add('taxoPartial', 'info', []);
     return out;
   }
-  return { analyse, composition, backtest, iso, BCE, check, correlations };
+  return { analyse, composition, backtest, iso, BCE, check, correlations, secHist, histCorr };
 })();
 if (typeof module !== 'undefined') module.exports = { PP, Engine };
