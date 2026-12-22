@@ -140,9 +140,9 @@ details.more summary{cursor:pointer;color:var(--acc);font-weight:500;padding:8px
 <label class="depart"><span data-t="fromLabel">Depuis le</span><input type="date" id="depart"></label>
 <button type="button" class="seg" id="autre" style="padding:9px 14px;min-height:44px;background:none;cursor:pointer" data-t="otherFile">Autre fichier</button>
 </div>
-<details class="more"><summary data-t="settings">Réglages de calcul</summary>
-<div class="sm mut" data-t="envIncl">Enveloppes comptées dans la performance (les comptes sans titres, comme les livrets, sont exclus par défaut) :</div>
+<div class="sm mut" data-t="envIncl" style="margin-top:10px">Comptes compris dans « Investissements » :</div>
 <div class="chips" id="inclus"></div>
+<details class="more"><summary data-t="settings">Réglages de calcul</summary>
 <div class="ctl" style="border:0;padding-top:4px">
 <label><span data-t="outLabel">Distributions (sortantes)</span><select id="sortie"><option value="flux" data-t="outFlow">Retraits (comme PP)</option><option value="frais" data-t="outFee">Frais</option></select></label>
 <label><span data-t="rfLabel">Taux sans risque (Sharpe)</span><select id="rf"><option value="bce" data-t="rfEcb">Taux de dépôt BCE</option><option value="fixe" data-t="rfFixed">Taux fixe</option></select></label>
@@ -418,7 +418,7 @@ details.more summary{color:var(--acc)}
 </style>
 <script src="d3.min.js?v=7d28c4f5"></script>
 <script src="engine.js?v=c95d838b"></script>
-<script src="app.js?v=a4854dfd"></script>
+<script src="app.js?v=f4c8b320"></script>
 <script src="pwa.js?v=0607bb4c"></script>
 <script src="live.js?v=c8ac87d5"></script>
 </body>
