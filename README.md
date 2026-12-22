@@ -9,18 +9,19 @@ Independent tool, not affiliated with the Portfolio Performance project.
 ## Privacy
 
 - **No data in this repository.** The code contains no portfolio, amount or account name. The `.gitignore` blocks `*.portfolio` and `*.xml` files.
-- **Your file never leaves the device.** It is read in the browser. The page's security policy (`connect-src 'self'`) only allows requests to its own site; the optional live prices are read there (see below); the font and the charting library are included in the repository.
+- **Your file never leaves the device.** It is read in the browser. The page's security policy (`connect-src 'self'`) only allows requests to its own site; the live prices are read there (see below); only the optional live crypto asks CoinGecko; the font and the charting library are included in the repository.
 - **Local memory only.** The last file opened is kept in the device's browser storage (IndexedDB) so the app opens straight onto it. The "Erase the file remembered on this device" button, on the app's start screen, deletes it.
 - The service worker only caches the application's own files.
 
-## Live prices (optional)
+## Live prices
 
-The app computes with the prices saved in your file. To keep them current without Portfolio Performance, a bot in this repository (GitHub Actions, free) fetches closing prices from Yahoo Finance every hour during market hours (every 6 hours at weekends) and publishes them **encrypted** in `data/quotes.enc`. The app reads that file from its own site and decrypts it on the device.
+The app computes with the prices saved in your file, then updates them by itself, with no setting:
 
-- **Nothing to install.** In the app: ⚙ › **Live prices** › *Turn on*, then *Copy the list*: it holds the Yahoo symbols of the securities you hold (PP's *Symbol* field; cryptos with the CoinGecko feed become `BTC-EUR`).
-- In the repository: *Settings › Secrets and variables › Actions › New repository secret*, name **`PP_SYMBOLS`**, paste the list, *Add secret*. The bot runs within the hour, or start it at once: *Actions › Cours › Run workflow*.
-- **Privacy:** the list stays in a GitHub secret (never public); the published file is encrypted with a key derived from that list, so it reveals neither your securities nor their prices. The bot's logs only show a count. The app talks to no other site.
-- When you buy a new security, the app shows the new list to paste into the secret.
+- **Shared price file.** A bot in this repository (GitHub Actions, free) fetches from Yahoo Finance, four times a day on weekdays, the prices of about 230 common securities listed in [`data/universe.txt`](data/universe.txt): popular ETFs in Paris, Frankfurt, Amsterdam, London, Milan and the US, the main European and US shares. It publishes them in clear in `data/public-quotes.json`. The app downloads the whole file from its own site and keeps what concerns you: **nothing is sent**, and the file says nothing about who holds what. To add a security, open an issue or a pull request on `data/universe.txt`.
+- **Live crypto (option).** In ⚙ › *Live prices*, tick *Live crypto (CoinGecko)*: the app then asks CoinGecko for the prices of your cryptos, sending only their identifiers (for example `bitcoin`).
+- **Rare securities (option, for your own copy of the repository).** For securities missing from the shared file, the app shows the list of their Yahoo symbols (*Securities missing from the shared file*). Paste it into a secret named **`PP_SYMBOLS`** (*Settings › Secrets and variables › Actions › New repository secret*): the bot then publishes their prices every hour, **encrypted** with a key derived from that list, in `data/quotes.enc`. The list stays secret and the bot's logs only show a count.
+
+A safeguard leaves out any downloaded price more than 40% away from the file's last price (wrong security or unit): that security keeps the file's prices.
 
 ## Install on GitHub Pages
 

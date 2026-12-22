@@ -9,18 +9,19 @@ Unabhängiges Werkzeug, nicht mit dem Projekt Portfolio Performance verbunden.
 ## Datenschutz
 
 - **Keine Daten in diesem Repository.** Der Code enthält weder Portfolio noch Beträge oder Kontonamen. Die `.gitignore` sperrt `*.portfolio`- und `*.xml`-Dateien.
-- **Deine Datei verlässt das Gerät nicht.** Sie wird im Browser gelesen. Die Sicherheitsrichtlinie der Seite (`connect-src 'self'`) erlaubt nur Anfragen an die eigene Seite; dort lesen die optionalen Live-Kurse die Kurse (siehe unten); Schrift und Diagrammbibliothek liegen im Repository.
+- **Deine Datei verlässt das Gerät nicht.** Sie wird im Browser gelesen. Die Sicherheitsrichtlinie der Seite (`connect-src 'self'`) erlaubt nur Anfragen an die eigene Seite; dort liest die App die Live-Kurse (siehe unten); nur die Krypto-Option fragt CoinGecko; Schrift und Diagrammbibliothek liegen im Repository.
 - **Nur lokale Speicherung.** Die zuletzt geöffnete Datei bleibt im Browserspeicher des Geräts (IndexedDB), damit die App direkt mit ihr startet. Die Schaltfläche „Auf diesem Gerät gespeicherte Datei löschen“ auf dem Startbildschirm der App entfernt sie.
 - Der Service Worker speichert nur die Dateien der App zwischen.
 
-## Live-Kurse (optional)
+## Live-Kurse
 
-Die App rechnet mit den Kursen deiner Datei. Damit sie ohne Portfolio Performance aktuell bleiben, holt ein Bot in diesem Repository (GitHub Actions, kostenlos) während der Handelszeiten stündlich (am Wochenende alle 6 Stunden) Schlusskurse von Yahoo Finance und veröffentlicht sie **verschlüsselt** in `data/quotes.enc`. Die App liest diese Datei von ihrer eigenen Seite und entschlüsselt sie auf dem Gerät.
+Die App rechnet mit den Kursen deiner Datei und aktualisiert sie dann selbst, ohne Einstellung:
 
-- **Nichts zu installieren.** In der App: ⚙ › **Live-Kurse** › *Einschalten*, dann *Liste kopieren*: Sie enthält die Yahoo-Symbole der gehaltenen Wertpapiere (Feld *Symbol* in PP; Kryptos mit CoinGecko werden zu `BTC-EUR`).
-- Im Repository: *Settings › Secrets and variables › Actions › New repository secret*, Name **`PP_SYMBOLS`**, Liste einfügen, *Add secret*. Der Bot läuft innerhalb einer Stunde, oder starte ihn sofort: *Actions › Cours › Run workflow*.
-- **Datenschutz:** Die Liste bleibt in einem GitHub-Secret (nie öffentlich); die veröffentlichte Datei ist mit einem aus dieser Liste abgeleiteten Schlüssel verschlüsselt und verrät weder deine Wertpapiere noch ihre Kurse. Die Protokolle des Bots zeigen nur eine Anzahl. Die App kontaktiert keine andere Seite.
-- Kaufst du ein neues Wertpapier, zeigt die App die neue Liste zum Einfügen ins Secret.
+- **Gemeinsame Kursdatei.** Ein Bot in diesem Repository (GitHub Actions, kostenlos) holt werktags viermal täglich bei Yahoo Finance die Kurse von rund 230 gängigen Wertpapieren aus [`data/universe.txt`](data/universe.txt): beliebte ETFs in Paris, Frankfurt, Amsterdam, London, Mailand und den USA, große europäische und US-Aktien. Er veröffentlicht sie unverschlüsselt in `data/public-quotes.json`. Die App lädt die ganze Datei von ihrer eigenen Seite und behält, was dich betrifft: **Nichts wird gesendet**, und die Datei verrät nicht, wer was hält. Um ein Wertpapier hinzuzufügen, eröffne ein *Issue* oder einen *Pull Request* zu `data/universe.txt`.
+- **Live-Krypto (Option).** Unter ⚙ › *Live-Kurse* *Live-Krypto (CoinGecko)* ankreuzen: Die App fragt dann CoinGecko nach den Kursen deiner Kryptos und sendet nur deren Kennungen (zum Beispiel `bitcoin`).
+- **Seltene Wertpapiere (Option, für deine eigene Kopie des Repositorys).** Für Wertpapiere, die in der gemeinsamen Datei fehlen, zeigt die App die Liste ihrer Yahoo-Symbole (*Wertpapiere, die in der gemeinsamen Datei fehlen*). Füge sie in ein Secret namens **`PP_SYMBOLS`** ein (*Settings › Secrets and variables › Actions › New repository secret*): Der Bot veröffentlicht dann stündlich ihre Kurse, **verschlüsselt** mit einem aus dieser Liste abgeleiteten Schlüssel, in `data/quotes.enc`. Die Liste bleibt geheim, und die Protokolle des Bots zeigen nur eine Anzahl.
+
+Eine Sicherung verwirft jeden geladenen Kurs, der mehr als 40 % vom letzten Kurs der Datei abweicht (falsches Wertpapier oder falsche Einheit): Das Wertpapier behält dann die Kurse der Datei.
 
 ## Auf GitHub Pages installieren
 

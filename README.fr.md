@@ -9,18 +9,19 @@ Outil indépendant, non affilié au projet Portfolio Performance.
 ## Confidentialité
 
 - **Aucune donnée dans ce dépôt.** Le code ne contient aucun portefeuille, montant ou nom de compte. Le `.gitignore` bloque les fichiers `*.portfolio` et `*.xml`.
-- **Ton fichier ne quitte pas l'appareil.** Il est lu dans le navigateur. La politique de sécurité de la page (`connect-src 'self'`) n'autorise d'appel réseau que vers son propre site ; c'est là que l'option des cours en direct lit les cours (voir plus bas) ; police et bibliothèque de graphiques sont incluses dans le dépôt.
+- **Ton fichier ne quitte pas l'appareil.** Il est lu dans le navigateur. La politique de sécurité de la page (`connect-src 'self'`) n'autorise d'appel réseau que vers son propre site ; c'est là que l'app lit les cours en direct (voir plus bas) ; seule l'option crypto interroge CoinGecko ; police et bibliothèque de graphiques sont incluses dans le dépôt.
 - **Mémoire locale uniquement.** Le dernier fichier ouvert est gardé dans le stockage du navigateur de l'appareil (IndexedDB) pour rouvrir l'app directement. Le bouton « Effacer le fichier mémorisé sur cet appareil », sur l'écran d'accueil de l'app, le supprime.
 - Le service worker ne met en cache que les fichiers de l'application.
 
-## Cours en direct (optionnel)
+## Cours en direct
 
-L'app calcule avec les cours enregistrés dans ton fichier. Pour les tenir à jour sans Portfolio Performance, un robot de ce dépôt (GitHub Actions, gratuit) récupère les cours de clôture sur Yahoo Finance toutes les heures en séance (toutes les 6 heures le week-end) et les publie **chiffrés** dans `data/quotes.enc`. L'app lit ce fichier sur son propre site et le déchiffre sur l'appareil.
+L'app calcule avec les cours enregistrés dans ton fichier, puis les met à jour d'elle-même, sans aucun réglage :
 
-- **Rien à installer.** Dans l'app : ⚙ › **Cours en direct** › *Activer*, puis *Copier la liste* : elle contient les symboles Yahoo des titres détenus (champ *Symbole* de PP ; les cryptos suivies par CoinGecko deviennent `BTC-EUR`).
-- Dans le dépôt : *Settings › Secrets and variables › Actions › New repository secret*, nom **`PP_SYMBOLS`**, colle la liste, *Add secret*. Le robot passe dans l'heure, ou lance-le tout de suite : *Actions › Cours › Run workflow*.
-- **Confidentialité :** la liste reste dans un secret GitHub (jamais public) ; le fichier publié est chiffré avec une clé tirée de cette liste, il ne révèle donc ni tes titres ni leurs cours. Les journaux du robot n'affichent qu'un nombre. L'app ne contacte aucun autre site.
-- Quand tu achètes un nouveau titre, l'app affiche la nouvelle liste à coller dans le secret.
+- **Fichier de cours commun.** Un robot de ce dépôt (GitHub Actions, gratuit) récupère sur Yahoo Finance, quatre fois par jour en semaine, les cours d'environ 230 titres courants listés dans [`data/universe.txt`](data/universe.txt) : ETF populaires à Paris, Francfort, Amsterdam, Londres, Milan et aux États-Unis, grandes actions européennes et américaines. Il les publie en clair dans `data/public-quotes.json`. L'app télécharge le fichier entier sur son propre site et garde ce qui te concerne : **rien n'est envoyé**, et le fichier ne dit rien de qui détient quoi. Pour ajouter un titre, ouvre une *issue* ou une *pull request* sur `data/universe.txt`.
+- **Crypto en direct (option).** Dans ⚙ › *Cours en direct*, coche *Crypto en direct (CoinGecko)* : l'app demande alors à CoinGecko le cours de tes cryptos, en envoyant seulement leurs identifiants (par exemple `bitcoin`).
+- **Titres rares (option, pour ta propre copie du dépôt).** Pour les titres absents du fichier commun, l'app affiche la liste de leurs symboles Yahoo (*Titres absents du fichier commun*). Colle-la dans un secret nommé **`PP_SYMBOLS`** (*Settings › Secrets and variables › Actions › New repository secret*) : le robot publie alors leurs cours toutes les heures, **chiffrés** avec une clé tirée de cette liste, dans `data/quotes.enc`. La liste reste secrète et les journaux du robot n'affichent qu'un nombre.
+
+Un garde-fou écarte tout cours téléchargé qui s'écarte de plus de 40 % du dernier cours du fichier (mauvais titre ou mauvaise unité) : le titre garde alors les cours du fichier.
 
 ## Installer sur GitHub Pages
 

@@ -79,6 +79,8 @@ const PP = (() => {
   const S = (m, f) => (m[f] ? td.decode(m[f][0]) : '');
   const N = (m, f) => (m[f] ? m[f][0] : 0);
   const M = (m, f) => (m[f] || []).map(msg);
+  // identifiant CoinGecko rangé par PP dans les propriétés du titre (clé COINGECKOCOINID)
+  const cgId = (m) => { for (const raw of m[19] || []) { const x = /COINGECKOCOINID[\s\S]{2,4}?([a-z0-9][a-z0-9-]{1,60})/.exec(new TextDecoder('latin1').decode(raw)); if (x) return x[1]; } return ''; };
   // Noms d'attributs dans les langues de PP (messages*.properties) et variantes courantes
   const RX = {
     ter: /\b(ter|tho|ogc|ocf)\b|expense ratio|ongoing charge|frais courants|frais de gestion annuels|gesamtkosten|laufende kosten|kostenquote|spese correnti|indicatore sintetico|ratio de gastos|gastos corrientes|despesa total|despesas|kostenratio|lopende kosten|udgiftsforhold|kokonaiskulu|wska[zź]nik wydatk|n[aá]kladovos|harcama oran|chi ph[ií]|费率|費用|расход/i,
@@ -105,7 +107,7 @@ const PP = (() => {
     const secs = M(c, 2).map((m) => {
       const lt = m[16] ? msg(m[16][0]) : null;
       return {
-        id: S(m, 1), name: S(m, 3), cur: S(m, 4), isin: S(m, 7), tick: S(m, 8), feed: S(m, 11), retired: !!N(m, 20), attrs: attrs(m),
+        id: S(m, 1), name: S(m, 3), cur: S(m, 4), isin: S(m, 7), tick: S(m, 8), feed: S(m, 11), cg: cgId(m), retired: !!N(m, 20), attrs: attrs(m),
         prices: M(m, 13).map((p) => [N(p, 1), N(p, 2) / 1e8]),
         latest: lt && N(lt, 2) > 0 ? [N(lt, 1), N(lt, 2) / 1e8] : null,
       };
@@ -163,7 +165,7 @@ const PP = (() => {
     for (const e of kids(one(root, 'securities'), 'security').map(res)) {
       const lt = one(e, 'latest');
       secs.push({
-        id: uid(e), name: txt(e, 'name'), cur: txt(e, 'currencyCode'), isin: txt(e, 'isin'), tick: txt(e, 'tickerSymbol'), feed: txt(e, 'feed'), retired: txt(e, 'isRetired') === 'true',
+        id: uid(e), name: txt(e, 'name'), cur: txt(e, 'currencyCode'), isin: txt(e, 'isin'), tick: txt(e, 'tickerSymbol'), feed: txt(e, 'feed'), cg: (() => { for (const p of kids(one(e, 'properties'), 'property')) { const nm = p.getAttribute('name') || txt(p, 'name'); if (nm === 'COINGECKOCOINID') return (p.getAttribute('name') ? p.textContent : txt(p, 'value')).trim(); } return ''; })(), retired: txt(e, 'isRetired') === 'true',
         attrs: xattrs(e),
         prices: kids(one(e, 'prices'), 'price').map((p) => [dayOf(p.getAttribute('t')), +p.getAttribute('v') / QU]),
         latest: lt && lt.getAttribute('t') ? [dayOf(lt.getAttribute('t')), +lt.getAttribute('v') / QU] : null,
