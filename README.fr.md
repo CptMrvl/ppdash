@@ -9,24 +9,18 @@ Outil indépendant, non affilié au projet Portfolio Performance.
 ## Confidentialité
 
 - **Aucune donnée dans ce dépôt.** Le code ne contient aucun portefeuille, montant ou nom de compte. Le `.gitignore` bloque les fichiers `*.portfolio` et `*.xml`.
-- **Ton fichier ne quitte pas l'appareil.** Il est lu dans le navigateur. La politique de sécurité de la page n'autorise d'appel réseau que vers une adresse `*.workers.dev`, et seule l'option des cours en direct en utilise une (voir plus bas) ; police et bibliothèque de graphiques sont incluses dans le dépôt.
+- **Ton fichier ne quitte pas l'appareil.** Il est lu dans le navigateur. La politique de sécurité de la page (`connect-src 'self'`) n'autorise d'appel réseau que vers son propre site ; c'est là que l'option des cours en direct lit les cours (voir plus bas) ; police et bibliothèque de graphiques sont incluses dans le dépôt.
 - **Mémoire locale uniquement.** Le dernier fichier ouvert est gardé dans le stockage du navigateur de l'appareil (IndexedDB) pour rouvrir l'app directement. Le bouton « Effacer le fichier mémorisé sur cet appareil », sur l'écran d'accueil de l'app, le supprime.
 - Le service worker ne met en cache que les fichiers de l'application.
 
 ## Cours en direct (optionnel)
 
-L'app calcule avec les cours enregistrés dans ton fichier. Pour les actualiser sans Portfolio Performance, déploie ton propre relais gratuit sur Cloudflare ; il récupère les cours de clôture sur Yahoo Finance.
+L'app calcule avec les cours enregistrés dans ton fichier. Pour les tenir à jour sans Portfolio Performance, un robot de ce dépôt (GitHub Actions, gratuit) récupère les cours de clôture sur Yahoo Finance toutes les heures en séance (toutes les 6 heures le week-end) et les publie **chiffrés** dans `data/quotes.enc`. L'app lit ce fichier sur son propre site et le déchiffre sur l'appareil.
 
-- **Ce qui est envoyé :** uniquement les symboles des titres détenus (par exemple `IWDA.AS,BTC-EUR`), de ton téléphone à ton relais, puis de ton relais à Yahoo. Jamais de montants, de quantités ni de noms de comptes. Le relais ne conserve rien.
-- **Quel symbole :** le champ *Symbole* de chaque titre dans PP, au format Yahoo (`IWDA.AS`, `VWCE.DE`). Les cryptos suivies par CoinGecko sont demandées sous la forme `BTC-EUR`. Un titre sans cours sur Yahoo garde les cours du fichier.
-
-1. Crée un compte gratuit sur [dash.cloudflare.com](https://dash.cloudflare.com).
-2. *Workers & Pages › Create › Create Worker*, donne-lui un nom (par exemple `pp-quotes`), puis *Deploy*.
-3. *Edit code*, remplace tout par le contenu de [`relay/worker.js`](relay/worker.js), et mets dans `ALLOWED_ORIGINS` l'adresse de ton app, par exemple `['https://ton-identifiant.github.io']`. *Deploy*.
-4. Copie l'adresse du worker (`https://pp-quotes.<ton-sous-domaine>.workers.dev`).
-5. Dans l'app : ⚙ › **Cours en direct**, colle l'adresse, puis **Actualiser les cours**. Avec *Actualiser à l'ouverture*, les cours se mettent à jour tout seuls.
-
-Les cours téléchargés restent sur l'appareil et complètent ceux du fichier ; **Oublier les cours téléchargés** les efface.
+- **Rien à installer.** Dans l'app : ⚙ › **Cours en direct** › *Activer*, puis *Copier la liste* : elle contient les symboles Yahoo des titres détenus (champ *Symbole* de PP ; les cryptos suivies par CoinGecko deviennent `BTC-EUR`).
+- Dans le dépôt : *Settings › Secrets and variables › Actions › New repository secret*, nom **`PP_SYMBOLS`**, colle la liste, *Add secret*. Le robot passe dans l'heure, ou lance-le tout de suite : *Actions › Cours › Run workflow*.
+- **Confidentialité :** la liste reste dans un secret GitHub (jamais public) ; le fichier publié est chiffré avec une clé tirée de cette liste, il ne révèle donc ni tes titres ni leurs cours. Les journaux du robot n'affichent qu'un nombre. L'app ne contacte aucun autre site.
+- Quand tu achètes un nouveau titre, l'app affiche la nouvelle liste à coller dans le secret.
 
 ## Installer sur GitHub Pages
 

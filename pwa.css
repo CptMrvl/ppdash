@@ -14,3 +14,4 @@ html body .top{padding-top:calc(12px + env(safe-area-inset-top))!important;paddi
 .live input[type=url]{width:min(420px,100%)}
 .live .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .live p{margin:0;max-width:80ch}
+.symlist{display:block;background:var(--fbg);color:var(--fink);padding:8px 10px;font:12px/1.5 var(--mono);word-break:break-all;user-select:all;-webkit-user-select:all}
