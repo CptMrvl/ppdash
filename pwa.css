@@ -1,5 +1,6 @@
 /* Version installable : barre d'onglets en bas sur téléphone, marges des écrans à encoche */
-.top{padding-top:max(12px,env(safe-area-inset-top))}
+/* en mode app, la barre d'état d'iOS est transparente : le bandeau du haut doit commencer sous elle */
+html body .top{padding-top:calc(12px + env(safe-area-inset-top))!important;padding-left:calc(clamp(16px,4vw,32px) + env(safe-area-inset-left))!important;padding-right:calc(clamp(16px,4vw,32px) + env(safe-area-inset-right))!important}
 .pwa-mem{grid-column:1/-1;border-top:1px solid var(--line);padding-top:14px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
 .pwa-mem p{margin:0;flex:1 1 100%}
 .linkb{background:none;border:0;color:var(--mut);text-decoration:underline;cursor:pointer;font:inherit;padding:8px 0;min-height:38px}
