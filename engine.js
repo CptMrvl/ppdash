@@ -105,7 +105,7 @@ const PP = (() => {
     const secs = M(c, 2).map((m) => {
       const lt = m[16] ? msg(m[16][0]) : null;
       return {
-        id: S(m, 1), name: S(m, 3), cur: S(m, 4), isin: S(m, 7), tick: S(m, 8), retired: !!N(m, 20), attrs: attrs(m),
+        id: S(m, 1), name: S(m, 3), cur: S(m, 4), isin: S(m, 7), tick: S(m, 8), feed: S(m, 11), retired: !!N(m, 20), attrs: attrs(m),
         prices: M(m, 13).map((p) => [N(p, 1), N(p, 2) / 1e8]),
         latest: lt && N(lt, 2) > 0 ? [N(lt, 1), N(lt, 2) / 1e8] : null,
       };
@@ -163,7 +163,7 @@ const PP = (() => {
     for (const e of kids(one(root, 'securities'), 'security').map(res)) {
       const lt = one(e, 'latest');
       secs.push({
-        id: uid(e), name: txt(e, 'name'), cur: txt(e, 'currencyCode'), isin: txt(e, 'isin'), tick: txt(e, 'tickerSymbol'), retired: txt(e, 'isRetired') === 'true',
+        id: uid(e), name: txt(e, 'name'), cur: txt(e, 'currencyCode'), isin: txt(e, 'isin'), tick: txt(e, 'tickerSymbol'), feed: txt(e, 'feed'), retired: txt(e, 'isRetired') === 'true',
         attrs: xattrs(e),
         prices: kids(one(e, 'prices'), 'price').map((p) => [dayOf(p.getAttribute('t')), +p.getAttribute('v') / QU]),
         latest: lt && lt.getAttribute('t') ? [dayOf(lt.getAttribute('t')), +lt.getAttribute('v') / QU] : null,

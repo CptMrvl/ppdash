@@ -9,9 +9,24 @@ Independent tool, not affiliated with the Portfolio Performance project.
 ## Privacy
 
 - **No data in this repository.** The code contains no portfolio, amount or account name. The `.gitignore` blocks `*.portfolio` and `*.xml` files.
-- **Nothing is sent over the network.** The file is read in the browser. The page's security policy (`connect-src 'none'`) forbids any network request from the page; the font and the charting library are included in the repository.
+- **Your file never leaves the device.** It is read in the browser. The page's security policy only allows network requests to a `*.workers.dev` address, and only the optional live prices use one (see below); the font and the charting library are included in the repository.
 - **Local memory only.** The last file opened is kept in the device's browser storage (IndexedDB) so the app opens straight onto it. The "Erase the file remembered on this device" button, on the app's start screen, deletes it.
 - The service worker only caches the application's own files.
+
+## Live prices (optional)
+
+The app computes with the prices saved in your file. To refresh them without Portfolio Performance, deploy your own free relay on Cloudflare; it fetches closing prices from Yahoo Finance.
+
+- **What is sent:** only the symbols of the securities you hold (for example `IWDA.AS,BTC-EUR`), from your phone to your relay, then from your relay to Yahoo. Never amounts, quantities or account names. The relay keeps nothing.
+- **Which symbol:** the *Symbol* field of each security in PP, in Yahoo format (`IWDA.AS`, `VWCE.DE`). Cryptos with the CoinGecko feed are asked as `BTC-EUR`. A security without a Yahoo price keeps the prices of the file.
+
+1. Create a free account on [dash.cloudflare.com](https://dash.cloudflare.com).
+2. *Workers & Pages › Create › Create Worker*, give it a name (for example `pp-quotes`), *Deploy*.
+3. *Edit code*, replace everything with the content of [`relay/worker.js`](relay/worker.js), and set `ALLOWED_ORIGINS` to the address of your app, for example `['https://your-username.github.io']`. *Deploy*.
+4. Copy the worker address (`https://pp-quotes.<your-subdomain>.workers.dev`).
+5. In the app: ⚙ › **Live prices**, paste the address, then **Refresh prices**. With *Refresh when the app opens*, prices update by themselves.
+
+Downloaded prices stay on the device and add to those of the file; **Forget downloaded prices** removes them.
 
 ## Install on GitHub Pages
 

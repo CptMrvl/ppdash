@@ -1034,6 +1034,8 @@ const drop = $('#drop'), input = $('#fichier');
 drop.addEventListener('drop', (ev) => { ev.preventDefault(); const f = ev.dataTransfer.files[0]; if (f) charge(f); });
 input.addEventListener('change', () => { if (input.files[0]) charge(input.files[0]); });
 window.ppCharge = (f) => charge(f);
+// accès pour la version installable (cours en direct) : données chargées, recalcul, langue
+window.ppApi = { bench: () => S.benchId, data: () => S.data, recalc: () => { if (S.data) calcule(); }, lang: () => S.lang, end: () => S.res && S.res.dEnd };
 async function charge(f) {
   const err = $('#erreur'); err.textContent = t('reading');
   try {
