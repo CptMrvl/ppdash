@@ -129,6 +129,10 @@ details.more summary{cursor:pointer;color:var(--acc);font-weight:500;padding:8px
 <div><div class="sm mut" id="soustitre"></div><h1 id="constat"></h1></div>
 <div class="wealth"><div class="sm mut" data-t="wealth">Patrimoine total</div><div class="big" id="patrimoine"></div><div class="sm mut" id="patrimoineDetail"></div></div>
 </div>
+<div class="chipsbar" id="resume"></div>
+<div id="voile"></div>
+<div id="reglages" role="dialog" aria-labelledby="reglagesT">
+<div class="sheet-h"><b id="reglagesT" data-t="settingsTitle">Réglages</b><button type="button" id="fermer" aria-label="Fermer">✕</button></div>
 <div class="ctl">
 <label><span data-t="benchLabel">Benchmark (ticker, ISIN ou nom)</span><input type="text" id="ref" list="titres" autocomplete="off" spellcheck="false"><datalist id="titres"></datalist><span class="hint" id="refHint"></span></label>
 <label><span data-t="envLabel">Filtrer</span><select id="env"></select></label>
@@ -145,6 +149,7 @@ details.more summary{cursor:pointer;color:var(--acc);font-weight:500;padding:8px
 <label id="rfFixeL" hidden><span data-t="rfRate">Taux annuel (%)</span><input type="number" id="rfFixe" value="2" step="0.25" inputmode="decimal" style="width:110px"></label>
 </div>
 </details>
+</div>
 <ul class="warn" id="alertes" hidden></ul>
 <nav class="tabs" role="tablist" id="onglets"></nav>
 </main>
@@ -185,6 +190,7 @@ th[aria-sort=descending] button::after{content:" ↓"}th[aria-sort=ascending] bu
 .card input[type=number]{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 11px;min-height:44px}
 </style>
 <div class="w app" id="panneaux" hidden>
+<div class="seg subtabs" id="sous" role="tablist" hidden></div>
 <section class="pan" id="p-perf" role="tabpanel"></section>
 <section class="pan" id="p-comp" role="tabpanel" hidden></section>
 <section class="pan" id="p-risk" role="tabpanel" hidden></section>
@@ -373,6 +379,42 @@ details.more summary{color:var(--acc)}
 .seg button{white-space:nowrap}
 .depart{display:grid;gap:4px;font-size:12px;color:var(--mut)}
 .depart input{min-width:150px}
+.linkb{background:none;border:0;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font:inherit;padding:4px 0;text-align:left}
+</style>
+<style>
+/* ===== Architecture : 4 onglets, sous-onglets, réglages en volet sur téléphone ===== */
+.chipsbar{display:none}
+.head[hidden],#sous[hidden]{display:none!important}
+.sheet-h{display:none}
+#voile{display:none}
+.subtabs{margin-top:16px;width:max-content;max-width:100%}
+@media(max-width:700px){
+  .chipsbar{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:10px 0 4px;position:sticky;top:0;z-index:15;background:var(--bg)}
+  .chipsbar::-webkit-scrollbar{display:none}
+  .chipsbar button{flex:none;background:var(--fbg);border:0;border-bottom:2px solid var(--acc);color:var(--fink);font:13px var(--mono);padding:8px 10px;min-height:38px;white-space:nowrap;cursor:pointer;max-width:48vw;overflow:hidden;text-overflow:ellipsis}
+  .chipsbar button.gear{color:var(--acc)}
+  #reglages{position:fixed;left:0;right:0;bottom:0;z-index:50;max-height:86vh;overflow-y:auto;background:var(--surf2);border-top:1px solid var(--soft);padding:0 16px calc(24px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .22s ease;visibility:hidden}
+  body.sheet #reglages{transform:none;visibility:visible}
+  #voile{display:block;position:fixed;inset:0;z-index:45;background:rgb(0 0 0/.6);opacity:0;pointer-events:none;transition:opacity .2s}
+  body.sheet #voile{opacity:1;pointer-events:auto}
+  body.sheet{overflow:hidden}
+  .sheet-h{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--surf2);padding:14px 0 10px;z-index:1;border-bottom:1px solid var(--line);margin-bottom:6px}
+  .sheet-h button{background:none;border:0;color:var(--ink);font-size:18px;min-width:44px;min-height:44px;cursor:pointer}
+  #reglages .ctl{flex-direction:column;align-items:stretch}
+  #reglages .ctl label,#reglages .ctl>div{width:100%}
+  #reglages input[type=text],#reglages select,#reglages input[type=date]{width:100%!important}
+  #reglages details.more{display:block}
+  /* barre d'onglets en bas, au pouce */
+  html body .tabs{position:fixed!important;top:auto;bottom:0;left:0;right:0;margin:0!important;z-index:20;border-top:1px solid var(--line);border-bottom:0;background:var(--bg);padding:0 0 env(safe-area-inset-bottom);display:grid!important;grid-template-columns:repeat(4,1fr);overflow:visible}
+  html body .tabs button{border-bottom:0!important;border-top:2px solid transparent;min-height:56px;font-size:12px;padding:8px 4px;white-space:normal;text-align:center}
+  html body .tabs button[aria-selected=true]{border-top-color:var(--acc);color:var(--acc)}
+  body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+  .head{padding-top:8px}
+  .head h1{font-size:15px}
+  .subtabs{width:100%;display:grid!important;grid-template-columns:repeat(3,1fr)}
+  .subtabs button{white-space:normal!important;padding:6px 4px;line-height:1.25}
+}
+@media(prefers-reduced-motion:reduce){#reglages,#voile{transition:none}}
 </style>
 <script src="d3.min.js"></script>
 <script src="engine.js"></script>

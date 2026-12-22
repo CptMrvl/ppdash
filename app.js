@@ -2,6 +2,9 @@
 // ===== Textes =====
 const TX = {
   fr: {
+    mainTabs: ["Synthèse", "Portefeuille", "Analyse", "Contrôle"],
+    subTabs: {"1":["Allocation", "Positions", "Revenus et frais"],"2":["Risque", "Backtest", "Projection"]},
+    settingsTitle: "Réglages",
     wBenchStale: "Les cours du benchmark s'arrêtent au {d} (titre inactif ou non mis à jour) : la comparaison est faussée après cette date. Choisis un autre benchmark.",
     fromLabel: "Depuis le",
     cRiskTx: "Risque par classification",
@@ -313,6 +316,9 @@ const TX = {
     attrCardSub: "Données facultatives qui enrichissent la page.",
   },
   en: {
+    mainTabs: ["Summary", "Portfolio", "Analysis", "Checks"],
+    subTabs: {"1":["Allocation", "Holdings", "Income & fees"],"2":["Risk", "Backtest", "Projection"]},
+    settingsTitle: "Settings",
     wBenchStale: "The benchmark's prices stop on {d} (retired or not updated): the comparison is wrong after that date. Pick another benchmark.",
     fromLabel: "From",
     cRiskTx: "Risk by classification",
@@ -624,6 +630,9 @@ const TX = {
     attrCardSub: "Optional data that enrich the page.",
   },
   de: {
+    mainTabs: ["Übersicht", "Portfolio", "Analyse", "Prüfung"],
+    subTabs: {"1":["Aufteilung", "Bestand", "Erträge & Gebühren"],"2":["Risiko", "Backtest", "Projektion"]},
+    settingsTitle: "Einstellungen",
     wBenchStale: "Die Kurse des Benchmarks enden am {d} (inaktiv oder nicht aktualisiert): Danach ist der Vergleich verfälscht. Wähle einen anderen Benchmark.",
     fromLabel: "Ab",
     cRiskTx: "Risiko nach Klassifizierung",
@@ -936,7 +945,7 @@ const TX = {
   },
 };
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const S = { lang: 'fr', data: null, res: null, benchId: '', benchAuto: false, include: null, out: 'flux', rf: 'bce', rfFixed: 2, env: '__total', per: 'all', tab: 0, group: '', targets: {}, amount: 1000, sort: { k: 'value', d: -1 }, posEnv: '', bt: null };
+const S = { sub: {}, lang: 'fr', data: null, res: null, benchId: '', benchAuto: false, include: null, out: 'flux', rf: 'bce', rfFixed: 2, env: '__total', per: 'all', tab: 0, group: '', targets: {}, amount: 1000, sort: { k: 'value', d: -1 }, posEnv: '', bt: null };
 const navLang = () => { const n = (navigator.language || '').toLowerCase(); return n.startsWith('fr') ? 'fr' : n.startsWith('de') ? 'de' : 'en'; };
 try { const l = localStorage.getItem('ppdash-lang'); S.lang = TX[l] ? l : navLang(); } catch (e) { S.lang = navLang(); }
 const T = () => TX[S.lang];
@@ -1043,7 +1052,9 @@ async function charge(f) {
     input.value = '';
   }
 }
-$('#autre').addEventListener('click', () => { S.data = null; S.res = null; $('#app').hidden = true; $('#panneaux').hidden = true; $('#accueil').hidden = false; input.value = ''; });
+$('#fermer').addEventListener('click', fermeReglages); $('#voile').addEventListener('click', fermeReglages);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') fermeReglages(); });
+$('#autre').addEventListener('click', () => { fermeReglages(); S.data = null; S.res = null; $('#app').hidden = true; $('#panneaux').hidden = true; $('#accueil').hidden = false; input.value = ''; });
 
 // ===== Référence =====
 // titres avec cours, les actifs et à jour d'abord : un titre inactif a des cours figés
@@ -1081,6 +1092,8 @@ function calcule() {
 }
 function filtres() { const r = S.res; return [['__total', t('selTotal')], ['__all', t('allPf')], ...r.envs.map((e) => [e.key, e.name]), ...r.groups.map((g) => [g.key, g.name])].filter(([k]) => r.stats[k] && r.stats[k][S.per]); }
 function statsCourantes() { return S.res.stats[S.env][S.per]; }
+function ouvreReglages() { document.body.classList.add('sheet'); setTimeout(() => $('#fermer').focus(), 50); }
+function fermeReglages() { document.body.classList.remove('sheet'); }
 function rendu() {
   if (!S.res) return;
   const r = S.res, st = r.stats.__total.all, bn = benchShort();
@@ -1102,10 +1115,20 @@ function rendu() {
   const w = r.warn.map((x) => x[0] === 'jump' ? t('wJump', { r: F2(x[3]), n: x[1], d: D(x[2]) }) : x[0] === 'fx' ? t('wFx', { c: x[1] }) : x[0] === 'nofx' ? t('wNoFx', { c: x[1] }) : x[0] === 'benchlate' ? t('wBenchLate', { d: D(Math.floor(Date.parse(x[1]) / 864e5)) }) : x[0] === 'benchstale' ? t('wBenchStale', { d: D(Math.floor(Date.parse(x[1]) / 864e5)) }) : '');
   const stale = r.positions.filter((p) => p.stale).map((p) => shortName(p.name)); if (stale.length) w.push(t('wStale', { n: stale.join(', ') }));
   const nChk = controles().filter((c) => c.items.length && c.level !== 'info').reduce((a, c) => a + c.items.length, 0); if (nChk) w.push(t('chkAlert', { n: nChk }));
-  $('#alertes').hidden = !w.length; $('#alertes').replaceChildren(...[...new Set(w)].filter(Boolean).map((x) => el('li', { text: x })));
-  $('#onglets').replaceChildren(...T().tabs.map((n, i) => el('button', { type: 'button', role: 'tab', 'aria-selected': String(i === S.tab), text: n + (i === 7 && nChk ? ' (' + nChk + ')' : ''), onclick: () => { S.tab = i; rendu(); } })));
-  $$('.pan').forEach((p, i) => { p.hidden = i !== S.tab; });
-  [perf, comp, risk, posi, incf, btest, proj, integ][S.tab]($$('.pan')[S.tab]);
+  $('#alertes').hidden = !w.length; $('#alertes').replaceChildren(...[...new Set(w)].filter(Boolean).map((x) => x === t('chkAlert', { n: nChk }) ? el('li', {}, el('button', { type: 'button', class: 'linkb', text: x + ' ›', onclick: () => { S.tab = 3; rendu(); window.scrollTo(0, 0); } })) : el('li', { text: x })));
+  // 4 onglets principaux ; Portefeuille et Analyse ont des sous-onglets
+  const go = (i) => { S.tab = i; rendu(); window.scrollTo(0, 0); };
+  $('#onglets').replaceChildren(...T().mainTabs.map((n, i) => el('button', { type: 'button', role: 'tab', 'aria-selected': String(i === S.tab), text: n + (i === 3 && nChk ? ' (' + nChk + ')' : ''), onclick: () => go(i) })));
+  const SUBS = { 1: [1, 3, 4], 2: [2, 5, 6] }, sub = SUBS[S.tab], si = S.sub[S.tab] || 0, pi = S.tab === 0 ? 0 : S.tab === 3 ? 7 : sub[si];
+  $('#sous').hidden = !sub;
+  if (sub) $('#sous').replaceChildren(...T().subTabs[S.tab].map((n, i) => el('button', { type: 'button', role: 'tab', 'aria-pressed': String(i === si), text: n, onclick: () => { S.sub[S.tab] = i; rendu(); } })));
+  $('.head').hidden = S.tab !== 0; $('#alertes').hidden = S.tab !== 0 || !w.length;
+  // résumé des réglages (téléphone) : toucher ouvre le volet
+  const envTxt = env.options[env.selectedIndex] ? env.options[env.selectedIndex].text : '';
+  const perTxt = t('per.' + S.per, { y: new Date(r.dEnd * 864e5).getUTCFullYear(), d: has(S.from) ? D(S.from) : '' });
+  $('#resume').replaceChildren(...[envTxt + ' ▾', perTxt + ' ▾', (S.benchId ? 'vs ' + bn : t('benchNone')) + ' ▾'].map((x) => el('button', { type: 'button', text: x, onclick: ouvreReglages })), el('button', { type: 'button', class: 'gear', 'aria-label': t('settingsTitle'), text: '⚙', onclick: ouvreReglages }));
+  $$('.pan').forEach((p, i) => { p.hidden = i !== pi; });
+  [perf, comp, risk, posi, incf, btest, proj, integ][pi]($$('.pan')[pi]);
   $('#methode').replaceChildren(...T().method.map((m) => el('li', { text: m })));
   attributs();
 }
